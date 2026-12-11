@@ -1288,7 +1288,6 @@ code {
     line-height: 1.65;
     tab-size: 4;
     white-space: pre;
-    overflow-x: auto;
 }
 
 .doc-body pre[data-lang]::before {
