@@ -1,0 +1,95 @@
+{{define "header"}}
+{{if not .IsDocs}}
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menu">
+      <i class='bx bx-menu'></i>
+    </button>
+
+    <a href="/" class="header-brand">
+      <img src="/assets/images/logo.svg" alt="Latte" width="30" height="30">
+      <span class="brand-text">Latte</span>
+    </a>
+
+    <nav class="header-nav" aria-label="Navegação principal">
+      <a href="/" class="header-link {{if eq .ActiveNav "home"}}active{{end}}">Home</a>
+      <a href="/docs" class="header-link {{if eq .ActiveNav "docs"}}active{{end}}">Documentação</a>
+      <a href="{{.GitHubURL}}" class="header-link" target="_blank" rel="noopener">
+        <i class='bx bxl-github'></i> GitHub
+      </a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="search-trigger" id="search-trigger" aria-label="Buscar na documentação">
+        <i class='bx bx-search'></i>
+        <span>Buscar...</span>
+        <kbd class="search-kbd">Ctrl K</kbd>
+      </button>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Alternar tema">
+        <i class='bx bx-moon icon-dark'></i>
+        <i class='bx bx-sun icon-light'></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
+<div class="mobile-nav-drawer" id="mobile-nav-drawer">
+  <div class="mobile-nav-header">
+    <a href="/" class="header-brand" style="margin:0">
+      <img src="/assets/images/logo.svg" alt="Latte" width="28" height="28">
+      <span class="brand-text">Latte</span>
+    </a>
+    <button type="button" class="mobile-nav-close" id="mobile-nav-close" aria-label="Fechar menu">
+      <i class='bx bx-x'></i>
+    </button>
+  </div>
+  <nav class="mobile-nav-links">
+    <a href="/" class="mobile-nav-link"><i class='bx bx-home-alt'></i> Home</a>
+    <a href="/docs" class="mobile-nav-link"><i class='bx bx-book-open'></i> Documentação</a>
+    <a href="/docs/roteamento" class="mobile-nav-link"><i class='bx bx-directions'></i> Roteamento</a>
+    <a href="/docs/middlewares" class="mobile-nav-link"><i class='bx bx-layer'></i> Middlewares</a>
+    <a href="{{.GitHubURL}}" class="mobile-nav-link" target="_blank" rel="noopener">
+      <i class='bx bxl-github'></i> GitHub
+    </a>
+  </nav>
+  <div class="mobile-nav-footer">
+    <button type="button" class="theme-btn" id="theme-toggle-mobile" aria-label="Alternar tema">
+      <i class='bx bx-moon icon-dark'></i>
+      <i class='bx bx-sun icon-light'></i>
+    </button>
+    <span class="mobile-theme-label">Alternar tema</span>
+  </div>
+</div>
+{{else}}
+<header class="docs-header">
+  <div class="docs-header-inner">
+    <button type="button" class="docs-menu-btn" id="docs-menu-btn" aria-label="Menu da documentação">
+      <i class='bx bx-menu'></i>
+    </button>
+
+    <a href="/" class="header-brand">
+      <img src="/assets/images/logo.svg" alt="Latte" width="28" height="28">
+      <span class="brand-text">Latte</span>
+      <span class="brand-badge">docs</span>
+    </a>
+
+    <div class="docs-search">
+      <input type="text" class="docs-search-input" id="docs-search-input" placeholder="Buscar na documentação..." autocomplete="off" readonly>
+      <kbd class="docs-search-kbd">Ctrl K</kbd>
+    </div>
+
+    <div class="docs-header-actions">
+      <a href="{{.GitHubURL}}" class="btn btn-outline btn-sm" target="_blank" rel="noopener">
+        <i class='bx bxl-github'></i>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Alternar tema">
+        <i class='bx bx-moon icon-dark'></i>
+        <i class='bx bx-sun icon-light'></i>
+      </button>
+    </div>
+  </div>
+</header>
+{{end}}
+{{end}}

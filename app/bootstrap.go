@@ -1,0 +1,26 @@
+package app
+
+import (
+	controllers "latte-doc/app/Controllers"
+	core "latte-doc/app/Core"
+	"latte-doc/config"
+)
+
+// New builds and wires the complete Latte documentation application.
+func New() *core.App {
+	cfg := config.Load()
+	application := core.NewApp(cfg)
+
+	homeCtrl := controllers.NewHomeController(application, cfg)
+	docsCtrl := controllers.NewDocsController(application, cfg)
+
+	core.RegisterRoutes(application.Engine, core.RouteHandlers{
+		HomeIndex:  homeCtrl.Index,
+		DocsIndex:  docsCtrl.Index,
+		DocsShow:   docsCtrl.Show,
+		DocsSearch: docsCtrl.Search,
+		NotFound:   docsCtrl.NotFound,
+	})
+
+	return application
+}

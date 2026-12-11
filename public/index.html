@@ -1,0 +1,219 @@
+{{define "content"}}
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span>Go 1.22+ · Zero Bloat</span>
+        </div>
+        <h1>
+          O framework web<br>
+          <span class="highlight">suave e veloz</span> para Go
+        </h1>
+        <p>
+          O <strong>Latte</strong> combina um roteador Radix Tree sem alocações, contexto em
+          <code>sync.Pool</code>, middlewares nativos e templates HTML — mantendo tudo limpo,
+          minimalista e direto sobre a biblioteca padrão do Go.
+        </p>
+        <div class="hero-actions">
+          <a href="/docs" class="btn btn-primary">
+            <i class='bx bx-book-open'></i> Começar agora
+          </a>
+          <a href="{{.GitHubURL}}" class="btn btn-outline" target="_blank" rel="noopener">
+            <i class='bx bxl-github'></i> Ver no GitHub
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-mascot">
+        <img src="/assets/images/mascot.png" alt="Mascote Gopher do Go tomando um Latte" width="320" height="428">
+      </div>
+    </div>
+  </section>
+
+  <!-- Code Showcase -->
+  <section class="code-showcase">
+    <div class="code-showcase-inner">
+      <div class="code-showcase-text">
+        <span class="section-tag">Simplicidade</span>
+        <h2>Uma API pronta em segundos</h2>
+        <p>
+          Instale com um único comando <code>go get</code>, defina suas rotas com tipagem clara
+          e suba seu servidor com graceful shutdown integrado.
+        </p>
+        <div class="install-pill">
+          <code>go get github.com/claudiovictors/latte-go@latest</code>
+        </div>
+        <div style="margin-top: 24px;">
+          <a href="/docs" class="btn btn-primary">
+            Ler a documentação <i class='bx bx-right-arrow-alt'></i>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="code-block-wrapper">
+          <div class="code-block-header">
+            <div class="code-block-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="code-block-lang">main.go</span>
+          </div>
+          <pre><code class="language-go">package main
+
+import (
+	"log"
+	latte "github.com/claudiovictors/latte-go"
+)
+
+func main() {
+	app := latte.New()
+	app.Use(latte.Recover(), latte.Logger())
+
+	app.GET("/hello/:name", func(ctx *latte.Ctx) {
+		_ = ctx.JSON(latte.Map{
+			"message": "Olá, " + ctx.Param("name"),
+		})
+	})
+
+	log.Fatal(app.ListenWithGracefulShutdown(":8080"))
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section-home">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-tag">Arquitetura</span>
+        <h2>Essencial, direto e previsível</h2>
+        <p class="section-desc">
+          Tudo o que você precisa para APIs REST e aplicações web em Go, sem camadas mágicas.
+        </p>
+      </div>
+
+      <div class="features-grid-home">
+        <a href="/docs/roteamento" class="feature-card">
+          <div class="feature-icon"><i class='bx bx-directions'></i></div>
+          <h3>Radix Tree Router</h3>
+          <p>Rotas estáticas, parâmetros <code>:id</code>, wildcards <code>*path</code> e grupos com detecção de conflitos no startup.</p>
+        </a>
+
+        <a href="/docs/middlewares" class="feature-card">
+          <div class="feature-icon"><i class='bx bx-layer'></i></div>
+          <h3>Middlewares Nativos</h3>
+          <p><code>Logger</code> assíncrono, <code>Recover</code>, <code>CORS</code>, <code>RateLimit</code>, <code>BasicAuth</code> e <code>WebhookHMAC</code> prontos para usar.</p>
+        </a>
+
+        <a href="/docs/request-response" class="feature-card">
+          <div class="feature-icon"><i class='bx bx-transfer'></i></div>
+          <h3>Contexto em Pool</h3>
+          <p><code>*latte.Ctx</code> reciclado via <code>sync.Pool</code> com API fluente para params, queries, forms e uploads.</p>
+        </a>
+
+        <a href="/docs/api-json" class="feature-card">
+          <div class="feature-icon"><i class='bx bx-code-curly'></i></div>
+          <h3>API JSON &amp; Binding</h3>
+          <p><code>ctx.JSON</code>, <code>ctx.Map</code> e <code>ctx.Bind</code> com detecção automática de JSON ou formulário e limite de corpo.</p>
+        </a>
+
+        <a href="/docs/arquivos-estaticos" class="feature-card">
+          <div class="feature-icon"><i class='bx bx-folder-open'></i></div>
+          <h3>Arquivos Estáticos &amp; Views</h3>
+          <p>Serve assets com proteção contra traversal e renderiza <code>html/template</code> usando buffers em pool.</p>
+        </a>
+
+        <a href="/docs/error-handling" class="feature-card">
+          <div class="feature-icon"><i class='bx bx-shield-quarter'></i></div>
+          <h3>Error Handling Limpo</h3>
+          <p><code>ErrorHandler</code> global, página <code>NotFound</code> customizável e recuperação segura de panics.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contributors -->
+  <section class="section-home contributors-section" id="contribuidores">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-tag">Contribuidores</span>
+        <h2>Quem constrói o Latte</h2>
+        <p class="section-desc">
+          Criador, contribuidores e inteligência artificial por trás do desenvolvimento do framework.
+        </p>
+      </div>
+
+      <div class="contributors-grid">
+        <article class="contributor-card">
+          <div class="contributor-top">
+            <img class="contributor-avatar" src="https://github.com/claudiovictors.png" alt="Cláudio Victor" width="56" height="56" loading="lazy">
+            <div class="contributor-meta">
+              <div class="contributor-name-row">
+                <h3 class="contributor-name">Cláudio Victor</h3>
+                <span class="contributor-role">Criador</span>
+              </div>
+              <p class="contributor-handle">@claudiovictors</p>
+            </div>
+          </div>
+          <div class="contributor-footer">
+            <span class="contributor-followers" data-gh-user="claudiovictors">
+              <i class='bx bx-group'></i>
+              <span class="followers-count">34</span> seguidores
+            </span>
+            <a href="https://github.com/claudiovictors" class="btn btn-outline btn-sm contributor-follow-btn" target="_blank" rel="noopener">
+              <i class='bx bxl-github'></i> Seguir
+            </a>
+          </div>
+        </article>
+
+        <article class="contributor-card">
+          <div class="contributor-top">
+            <img class="contributor-avatar" src="https://github.com/carlosxfelipe.png" alt="Carlos Felipe Araújo" width="56" height="56" loading="lazy">
+            <div class="contributor-meta">
+              <div class="contributor-name-row">
+                <h3 class="contributor-name">Carlos Felipe Araújo</h3>
+                <span class="contributor-role">Contribuidor</span>
+              </div>
+              <p class="contributor-handle">@carlosxfelipe</p>
+            </div>
+          </div>
+          <div class="contributor-footer">
+            <span class="contributor-followers" data-gh-user="carlosxfelipe">
+              <i class='bx bx-group'></i>
+              <span class="followers-count">125</span> seguidores
+            </span>
+            <a href="https://github.com/carlosxfelipe" class="btn btn-outline btn-sm contributor-follow-btn" target="_blank" rel="noopener">
+              <i class='bx bxl-github'></i> Seguir
+            </a>
+          </div>
+        </article>
+
+        <article class="contributor-card">
+          <div class="contributor-top">
+            <img class="contributor-avatar" src="https://github.com/google-gemini.png" alt="Google AI Studio" width="56" height="56" loading="lazy">
+            <div class="contributor-meta">
+              <div class="contributor-name-row">
+                <h3 class="contributor-name">Google AI Studio</h3>
+                <span class="contributor-role">IA</span>
+              </div>
+              <p class="contributor-handle">@google-gemini</p>
+            </div>
+          </div>
+          <div class="contributor-footer">
+            <span class="contributor-followers" data-gh-user="google-gemini">
+              <i class='bx bx-group'></i>
+              <span class="followers-count">17.3k</span> seguidores
+            </span>
+            <a href="https://github.com/google-gemini" class="btn btn-outline btn-sm contributor-follow-btn" target="_blank" rel="noopener">
+              <i class='bx bxl-github'></i> Seguir
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+{{end}}

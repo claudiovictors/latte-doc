@@ -1,0 +1,10 @@
+.DS_Store
+*.log
+*.exe
+*.bin
+.env
+.env.*
+.vercel
+dist/
+latte-doc
+/tmp/

@@ -1,0 +1,111 @@
+{{define "content"}}
+<div class="docs-shell">
+  <div class="docs-layout">
+    <!-- Left Sidebar -->
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Menu da documentação">
+      <div class="docs-sidebar-inner">
+        {{range .SidebarGroups}}
+        <div class="sidebar-section">
+          <span class="sidebar-section-title">{{.Category}}</span>
+          <ul class="sidebar-links">
+            {{range .Pages}}
+            <li>
+              <a href="{{if eq .Slug "index"}}/docs{{else}}/docs/{{.Slug}}{{end}}"
+                 class="sidebar-link {{if eq $.CurrentSlug .Slug}}active{{end}}">
+                {{.Title}}
+              </a>
+            </li>
+            {{end}}
+          </ul>
+        </div>
+        {{end}}
+      </div>
+    </aside>
+
+    <!-- Main Documentation Content -->
+    <main class="docs-main" id="docs-main">
+      <div class="docs-content">
+        <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <i class='bx bx-chevron-right'></i>
+          <a href="/docs">Docs</a>
+          <i class='bx bx-chevron-right'></i>
+          <span>{{.CurrentPage.Title}}</span>
+        </nav>
+
+        <h1 class="docs-page-title">{{.CurrentPage.Title}}</h1>
+
+        <article class="doc-body" id="doc-body">
+          {{.ContentHTML}}
+        </article>
+
+        <div class="doc-footer">
+          {{if .PrevPage}}
+          <a href="{{if eq .PrevPage.Slug "index"}}/docs{{else}}/docs/{{.PrevPage.Slug}}{{end}}" class="doc-nav-link">
+            <i class='bx bx-left-arrow-alt'></i>
+            <span>
+              <small>Anterior</small>
+              {{.PrevPage.Title}}
+            </span>
+          </a>
+          {{else}}
+          <div></div>
+          {{end}}
+
+          {{if .NextPage}}
+          <a href="/docs/{{.NextPage.Slug}}" class="doc-nav-link doc-nav-next">
+            <span>
+              <small>Próximo</small>
+              {{.NextPage.Title}}
+            </span>
+            <i class='bx bx-right-arrow-alt'></i>
+          </a>
+          {{end}}
+        </div>
+      </div>
+    </main>
+
+    <!-- Right TOC -->
+    {{if .TOC}}
+    <aside class="toc-sidebar" id="toc-sidebar" aria-label="Nesta página">
+      <div class="toc-sticky">
+        <span class="toc-title">Nesta página</span>
+        <ul class="toc-list">
+          {{range .TOC}}
+          <li class="toc-item toc-level-{{.Level}}">
+            <a href="#{{.ID}}" class="toc-link" data-target="{{.ID}}">{{.Title}}</a>
+          </li>
+          {{end}}
+        </ul>
+      </div>
+    </aside>
+
+    <button type="button" class="toc-fab" id="toc-fab" aria-label="Tópicos da página">
+      <i class='bx bx-list-ul'></i>
+      <span>Nesta página</span>
+    </button>
+
+    <div class="toc-drawer-overlay" id="toc-drawer-overlay"></div>
+    <div class="toc-drawer" id="toc-drawer">
+      <div class="toc-drawer-header">
+        <div class="toc-drawer-title">
+          <i class='bx bx-list-ul'></i> Nesta página
+        </div>
+        <button type="button" class="toc-drawer-close" id="toc-drawer-close" aria-label="Fechar">
+          <i class='bx bx-x'></i>
+        </button>
+      </div>
+      <div class="toc-drawer-body">
+        <ul class="toc-list">
+          {{range .TOC}}
+          <li class="toc-item toc-level-{{.Level}}">
+            <a href="#{{.ID}}" class="toc-drawer-link" data-target="{{.ID}}">{{.Title}}</a>
+          </li>
+          {{end}}
+        </ul>
+      </div>
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}

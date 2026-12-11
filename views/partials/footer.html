@@ -1,0 +1,44 @@
+{{define "footer"}}
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-brand-row">
+        <img src="/assets/images/logo.svg" alt="Latte" width="26" height="26">
+        <span class="footer-brand-text">Latte</span>
+      </div>
+      <p class="footer-brand-desc">
+        Framework web minimalista para Go. Simples, suave e pronto para produção.
+      </p>
+    </div>
+
+    <div class="footer-columns">
+      <div class="footer-column">
+        <h4>Documentação</h4>
+        <a href="/docs">Introdução &amp; Instalação</a>
+        <a href="/docs/roteamento">Roteamento</a>
+        <a href="/docs/middlewares">Middlewares</a>
+      </div>
+      <div class="footer-column">
+        <h4>Guias</h4>
+        <a href="/docs/request-response">Request &amp; Response</a>
+        <a href="/docs/api-json">API JSON</a>
+        <a href="/docs/arquivos-estaticos">Arquivos Estáticos</a>
+        <a href="/docs/error-handling">Error Handling</a>
+      </div>
+      <div class="footer-column">
+        <h4>Projeto</h4>
+        <a href="{{.GitHubURL}}" target="_blank" rel="noopener">GitHub</a>
+        <a href="{{.GitHubURL}}/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© {{year}} Latte Framework · Go 1.22+</span>
+    <div class="footer-bottom-links">
+      <a href="/docs">Docs</a>
+      <a href="{{.GitHubURL}}" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+{{end}}

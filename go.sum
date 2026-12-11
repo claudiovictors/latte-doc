@@ -1,0 +1,4 @@
+github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
+github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+github.com/claudiovictors/latte-go v1.0.8 h1:D5rm/HF00N/YR0cgJwaWjrPiCMJ2Mb53oKzK30MsHi8=
+github.com/claudiovictors/latte-go v1.0.8/go.mod h1:QeLO4Y7FOoYa0U5/P40heul0L46z5x7mZNirWkZkY8Q=
