@@ -46,12 +46,42 @@ func Load() Config {
 
 // resolveBaseDir locates the project root containing docs/ and views/ in both
 // local execution and Vercel serverless environments.
+
 func resolveBaseDir() string {
 	candidates := []string{".", "..", "../.."}
+
 	for _, dir := range candidates {
-		if info, err := os.Stat(filepath.Join(dir, "docs")); err == nil && info.IsDir() {
-			return dir
+		required := []string{
+			"docs",
+			"views/layout/main.html",
+			"views/partials/header.html",
+			"views/partials/footer.html",
+			"public/index.html",
+			"assets",
+		}
+
+		valid := true
+
+		for _, path := range required {
+			info, err := os.Stat(filepath.Join(dir, path))
+			if err != nil {
+				valid = false
+				break
+			}
+
+			if path == "assets" && !info.IsDir() {
+				valid = false
+				break
+			}
+		}
+
+		if valid {
+			abs, err := filepath.Abs(dir)
+			if err == nil {
+				return abs
+			}
 		}
 	}
+
 	return "."
 }

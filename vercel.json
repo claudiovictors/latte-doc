@@ -6,7 +6,7 @@
       "src": "api/index.go",
       "use": "@vercel/go",
       "config": {
-        "includeFiles": "{docs/**,views/**,public/**,assets/**}"
+        "includeFiles": "{docs,views,public,assets}/**"
       }
     },
     {
