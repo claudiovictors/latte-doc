@@ -41,3 +41,57 @@ func TestVercelHandlerRoutes(t *testing.T) {
 		}
 	}
 }
+
+func TestVercelHandlerSEO(t *testing.T) {
+	cases := []struct {
+		path       string
+		wantStatus int
+		want       []string
+	}{
+		{
+			path:       "/",
+			wantStatus: http.StatusOK,
+			want: []string{
+				`<link rel="canonical" href="https://lattego.vercel.app/">`,
+				`<meta property="og:url" content="https://lattego.vercel.app/">`,
+			},
+		},
+		{
+			path:       "/docs/error-handling",
+			wantStatus: http.StatusOK,
+			want: []string{
+				`<link rel="canonical" href="https://lattego.vercel.app/docs/error-handling">`,
+				`<meta property="og:image" content="https://lattego.vercel.app/assets/images/mascot.png">`,
+			},
+		},
+		{
+			path:       "/docs",
+			wantStatus: http.StatusOK,
+			want: []string{
+				`<link rel="canonical" href="https://lattego.vercel.app/docs">`,
+			},
+		},
+		{
+			path:       "/docs/nao-existe",
+			wantStatus: http.StatusNotFound,
+			want: []string{
+				`<meta name="robots" content="noindex, nofollow">`,
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		rec := httptest.NewRecorder()
+		Handler(rec, req)
+
+		if rec.Code != tc.wantStatus {
+			t.Errorf("GET %s: status = %d, want %d", tc.path, rec.Code, tc.wantStatus)
+		}
+		for _, want := range tc.want {
+			if !strings.Contains(rec.Body.String(), want) {
+				t.Errorf("GET %s: body missing %q", tc.path, want)
+			}
+		}
+	}
+}

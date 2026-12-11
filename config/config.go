@@ -17,6 +17,7 @@ type Config struct {
 	AssetsDir  string
 	GitHubRepo string
 	GitHubURL  string
+	SiteURL    string
 	IsVercel   bool
 }
 
@@ -40,6 +41,7 @@ func Load() Config {
 		AssetsDir:  filepath.Join(baseDir, "assets"),
 		GitHubRepo: "claudiovictors/latte-go",
 		GitHubURL:  "https://github.com/claudiovictors/latte-go",
+		SiteURL:    "https://lattego.vercel.app",
 		IsVercel:   os.Getenv("VERCEL") != "",
 	}
 }

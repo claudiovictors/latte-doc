@@ -48,10 +48,16 @@ func (d *DocsController) renderDocPage(ctx *latte.Ctx, slug string) {
 	toc := d.app.Parser.ExtractTOC(raw)
 	groups := d.app.Storage.SidebarGroups()
 	prevPage, nextPage := d.app.Storage.Neighbors(slug)
+	canonicalURL := d.cfg.SiteURL + "/docs"
+	if slug != "index" {
+		canonicalURL += "/" + slug
+	}
 
 	d.app.RenderHTML(ctx, http.StatusOK, "docs.html", latte.Map{
 		"Title":         page.Title + " — Documentação Latte",
 		"Description":   page.Description,
+		"CanonicalURL":  canonicalURL,
+		"OGImageURL":    d.cfg.SiteURL + "/assets/images/mascot.png",
 		"IsDocs":        true,
 		"ActiveNav":     "docs",
 		"GitHubRepo":    d.cfg.GitHubRepo,
@@ -85,6 +91,8 @@ func (d *DocsController) NotFound(ctx *latte.Ctx) {
 	d.app.RenderHTML(ctx, http.StatusNotFound, "docs.html", latte.Map{
 		"Title":         "Página não encontrada — Documentação Latte",
 		"Description":   "A página de documentação solicitada não foi encontrada.",
+		"Robots":        "noindex, nofollow",
+		"OGImageURL":    d.cfg.SiteURL + "/assets/images/mascot.png",
 		"IsDocs":        true,
 		"ActiveNav":     "docs",
 		"GitHubRepo":    d.cfg.GitHubRepo,
