@@ -1276,7 +1276,6 @@ code {
     border-radius: var(--radius-md);
     border: 1px solid var(--code-border);
     background: var(--code-bg) !important;
-    overflow-x: auto;
 }
 
 .doc-body pre code,
