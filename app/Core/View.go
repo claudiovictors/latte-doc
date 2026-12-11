@@ -4,33 +4,34 @@ import (
 	"bytes"
 	"fmt"
 	"html/template"
-	"path/filepath"
+	"io/fs"
 	"sync"
 	"time"
 )
 
-// ViewRenderer compiles and renders HTML templates with layout and partials.
+// ViewRenderer compiles and renders HTML templates using embedded files.
 type ViewRenderer struct {
-	viewsDir  string
-	publicDir string
-	mu        sync.RWMutex
-	cache     map[string]*template.Template
+	viewsFS  fs.FS
+	publicFS fs.FS
+
+	mu    sync.RWMutex
+	cache map[string]*template.Template
 }
 
-// NewViewRenderer creates a ViewRenderer for the given views and public directories.
-func NewViewRenderer(viewsDir, publicDir string) *ViewRenderer {
+// NewViewRenderer creates a ViewRenderer backed by embedded files.
+func NewViewRenderer(viewsFS, publicFS fs.FS) *ViewRenderer {
 	return &ViewRenderer{
-		viewsDir:  viewsDir,
-		publicDir: publicDir,
-		cache:     make(map[string]*template.Template),
+		viewsFS:  viewsFS,
+		publicFS: publicFS,
+		cache:    make(map[string]*template.Template),
 	}
 }
 
 func (v *ViewRenderer) loadTemplate(page string) (*template.Template, error) {
 	v.mu.RLock()
-	if t, ok := v.cache[page]; ok {
+	if tmpl, ok := v.cache[page]; ok {
 		v.mu.RUnlock()
-		return t, nil
+		return tmpl, nil
 	}
 	v.mu.RUnlock()
 
@@ -40,25 +41,31 @@ func (v *ViewRenderer) loadTemplate(page string) (*template.Template, error) {
 		},
 	}
 
-	files := []string{
-		filepath.Join(v.viewsDir, "layout", "main.html"),
-		filepath.Join(v.viewsDir, "partials", "header.html"),
-		filepath.Join(v.viewsDir, "partials", "footer.html"),
-		filepath.Join(v.publicDir, page),
+	tmpl, err := template.New("main.html").
+		Funcs(funcs).
+		ParseFS(
+			v.viewsFS,
+			"layout/main.html",
+			"partials/header.html",
+			"partials/footer.html",
+		)
+	if err != nil {
+		return nil, fmt.Errorf("loading layout templates: %w", err)
 	}
 
-	tmpl, err := template.New("main.html").Funcs(funcs).ParseFiles(files...)
+	tmpl, err = tmpl.ParseFS(v.publicFS, page)
 	if err != nil {
-		return nil, fmt.Errorf("view %q: %w", page, err)
+		return nil, fmt.Errorf("loading public page %q: %w", page, err)
 	}
 
 	v.mu.Lock()
 	v.cache[page] = tmpl
 	v.mu.Unlock()
+
 	return tmpl, nil
 }
 
-// Render executes the named public page inside the main layout and returns HTML.
+// Render executes the named public page inside the main layout.
 func (v *ViewRenderer) Render(page string, data map[string]any) (string, error) {
 	tmpl, err := v.loadTemplate(page)
 	if err != nil {
@@ -66,8 +73,10 @@ func (v *ViewRenderer) Render(page string, data map[string]any) (string, error) 
 	}
 
 	var buf bytes.Buffer
+
 	if err := tmpl.ExecuteTemplate(&buf, "layout", data); err != nil {
 		return "", fmt.Errorf("render %q: %w", page, err)
 	}
+
 	return buf.String(), nil
 }

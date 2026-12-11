@@ -1,6 +1,7 @@
 package core
 
 import (
+	"io/fs"
 	"net/http"
 	"time"
 
@@ -9,7 +10,8 @@ import (
 	latte "github.com/claudiovictors/latte-go"
 )
 
-// App bundles the Latte HTTP engine with documentation storage, markdown parser, and view renderer.
+// App bundles the Latte HTTP engine with documentation storage,
+// Markdown parser, and view renderer.
 type App struct {
 	Config  config.Config
 	Engine  *latte.App
@@ -19,7 +21,10 @@ type App struct {
 }
 
 // NewApp initializes the Latte application and supporting services.
-func NewApp(cfg config.Config) *App {
+func NewApp(
+	cfg config.Config,
+	docsFS, viewsFS, publicFS fs.FS,
+) *App {
 	engine := latte.New(latte.Config{
 		ReadTimeout:   10 * time.Second,
 		WriteTimeout:  15 * time.Second,
@@ -27,29 +32,48 @@ func NewApp(cfg config.Config) *App {
 		DisableBanner: cfg.IsVercel,
 	})
 
-	engine.Use(latte.Recover(), latte.Logger(), latte.SecureHeaders())
-	engine.Static("/assets", cfg.AssetsDir)
+	engine.Use(
+		latte.Recover(),
+		latte.Logger(),
+		latte.SecureHeaders(),
+	)
+
+	// Vercel serves assets through its static output.
+	// Locally, Latte continues serving assets from disk.
+	if !cfg.IsVercel {
+		engine.Static("/assets", cfg.AssetsDir)
+	}
 
 	return &App{
 		Config:  cfg,
 		Engine:  engine,
-		Storage: NewStorage(cfg.DocsDir),
+		Storage: NewStorage(docsFS),
 		Parser:  NewMarkdownParser(),
-		View:    NewViewRenderer(cfg.ViewsDir, cfg.PublicDir),
+		View:    NewViewRenderer(viewsFS, publicFS),
 	}
 }
 
-// RenderHTML renders a page template and writes it as text/html with status code.
-func (a *App) RenderHTML(ctx *latte.Ctx, status int, page string, data map[string]any) {
+// RenderHTML renders a page template and writes it as HTML.
+func (a *App) RenderHTML(
+	ctx *latte.Ctx,
+	status int,
+	page string,
+	data map[string]any,
+) {
 	htmlOut, err := a.View.Render(page, data)
 	if err != nil {
-		_ = ctx.Status(http.StatusInternalServerError).Text("Erro ao renderizar página: " + err.Error())
+		_ = ctx.Status(http.StatusInternalServerError).
+			Text("Erro ao renderizar página: " + err.Error())
 		return
 	}
+
 	_ = ctx.Status(status).HTML(htmlOut)
 }
 
 // Run starts the HTTP server with graceful shutdown.
-func (a *App) Run() error {
-	return a.Engine.ListenWithGracefulShutdown(a.Config.Port, 10*time.Second)
+func (a App) Run() error {
+	return a.Engine.ListenWithGracefulShutdown(
+		a.Config.Port,
+		10*time.Second,
+	)
 }

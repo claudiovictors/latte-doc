@@ -2,8 +2,7 @@ package core
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
+	"io/fs"
 	"regexp"
 	"strings"
 )
@@ -17,7 +16,7 @@ type DocPage struct {
 	Description string `json:"description"`
 }
 
-// SidebarGroup groups documentation pages by category for the sidebar.
+// SidebarGroup groups documentation pages by category.
 type SidebarGroup struct {
 	Category string
 	Pages    []DocPage
@@ -31,16 +30,16 @@ type SearchResult struct {
 	Excerpt string `json:"excerpt"`
 }
 
-// Storage reads documentation markdown files and builds search results.
+// Storage reads documentation from embedded Markdown files.
 type Storage struct {
-	docsDir string
-	pages   []DocPage
+	files fs.FS
+	pages []DocPage
 }
 
 var validSlugRe = regexp.MustCompile(`^[a-z0-9-]+$`)
 
-// NewStorage creates a Storage instance backed by docsDir.
-func NewStorage(docsDir string) *Storage {
+// NewStorage creates a Storage instance backed by embedded files.
+func NewStorage(files fs.FS) *Storage {
 	pages := []DocPage{
 		{
 			Slug:        "index",
@@ -94,8 +93,8 @@ func NewStorage(docsDir string) *Storage {
 	}
 
 	return &Storage{
-		docsDir: docsDir,
-		pages:   pages,
+		files: files,
+		pages: pages,
 	}
 }
 
@@ -116,10 +115,14 @@ func (s *Storage) SidebarGroups() []SidebarGroup {
 		if !ok {
 			idx = len(groups)
 			indexByCat[p.Category] = idx
-			groups = append(groups, SidebarGroup{Category: p.Category})
+			groups = append(groups, SidebarGroup{
+				Category: p.Category,
+			})
 		}
+
 		groups[idx].Pages = append(groups[idx].Pages, p)
 	}
+
 	return groups
 }
 
@@ -130,6 +133,7 @@ func (s *Storage) FindPage(slug string) (DocPage, bool) {
 			return p, true
 		}
 	}
+
 	return DocPage{}, false
 }
 
@@ -141,29 +145,34 @@ func (s *Storage) Neighbors(slug string) (prev *DocPage, next *DocPage) {
 				pr := s.pages[i-1]
 				prev = &pr
 			}
+
 			if i < len(s.pages)-1 {
 				nx := s.pages[i+1]
 				next = &nx
 			}
+
 			return prev, next
 		}
 	}
+
 	return nil, nil
 }
 
-// ReadPage loads the raw markdown content for a documentation slug.
+// ReadPage loads the raw Markdown content for a documentation slug.
 func (s *Storage) ReadPage(slug string) (string, error) {
 	if !validSlugRe.MatchString(slug) {
 		return "", fmt.Errorf("invalid doc slug %q", slug)
 	}
+
 	if _, ok := s.FindPage(slug); !ok {
 		return "", fmt.Errorf("unknown doc slug %q", slug)
 	}
-	path := filepath.Join(s.docsDir, slug+".md")
-	data, err := os.ReadFile(path)
+
+	data, err := fs.ReadFile(s.files, slug+".md")
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("reading documentation %q: %w", slug, err)
 	}
+
 	return string(data), nil
 }
 
@@ -175,6 +184,7 @@ func (s *Storage) Search(query string) []SearchResult {
 	}
 
 	var results []SearchResult
+
 	for _, page := range s.pages {
 		raw, err := s.ReadPage(page.Slug)
 		if err != nil {
@@ -207,6 +217,7 @@ func (s *Storage) Search(query string) []SearchResult {
 			Excerpt: excerpt,
 		})
 	}
+
 	return results
 }
 
@@ -214,41 +225,53 @@ func stripMarkdownForSearch(md string) string {
 	lines := strings.Split(md, "\n")
 	var out []string
 	inCode := false
+
 	for _, line := range lines {
 		trimmed := strings.TrimSpace(line)
+
 		if strings.HasPrefix(trimmed, "```") {
 			inCode = !inCode
 			continue
 		}
+
 		if inCode || trimmed == "" || strings.HasPrefix(trimmed, "---") {
 			continue
 		}
+
 		trimmed = strings.TrimLeft(trimmed, "#>*- ")
 		trimmed = strings.ReplaceAll(trimmed, "`", "")
 		trimmed = strings.ReplaceAll(trimmed, "**", "")
+
 		out = append(out, trimmed)
 	}
+
 	return strings.Join(out, " ")
 }
 
 func buildExcerpt(text string, matchByteIdx, queryLen int) string {
 	runes := []rune(text)
-	// Approximate rune start safely using byte prefix length.
+
 	prefixRunes := len([]rune(text[:matchByteIdx]))
+
 	start := prefixRunes - 45
 	if start < 0 {
 		start = 0
 	}
+
 	end := prefixRunes + queryLen + 95
 	if end > len(runes) {
 		end = len(runes)
 	}
+
 	snippet := strings.TrimSpace(string(runes[start:end]))
+
 	if start > 0 {
 		snippet = "..." + snippet
 	}
+
 	if end < len(runes) {
 		snippet += "..."
 	}
+
 	return snippet
 }
